@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>estudo.java — Trilha de Estudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E13;
+    --surface:#12161D;
+    --surface-2:#1A2029;
+    --border:#232A35;
+    --text:#E7EAF0;
+    --text-dim:#8C97AA;
+    --text-faint:#5A6477;
+    --accent:#D9A05B;
+    --accent-soft:rgba(217,160,91,0.12);
+    --accent-line:rgba(217,160,91,0.35);
+    --code-bg:#0E1117;
+    --code-border:#262C36;
+    --r1:#6F8FAF;
+    --r2:#7FAE82;
+    --r3:#A98FD2;
+    --r4:#D9A05B;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, rgba(217,160,91,0.06), transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+  a{color:var(--accent); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  button{font-family:inherit;}
+  ::selection{background:var(--accent-soft); color:var(--text);}
+
+  .view{display:none; position:relative; z-index:1;}
+  .view.active{display:block;}
+
+  /* ---------- HOME ---------- */
+  #view-home{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px 24px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--text-faint);
+    letter-spacing:0.04em;
+    margin-bottom:18px;
+  }
+  .wordmark{
+    font-family:var(--font-display);
+    font-size:clamp(40px, 7vw, 64px);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    margin:0;
+    color:var(--text);
+  }
+  .wordmark .dim{color:var(--text-dim); font-weight:500;}
+  .wordmark .cursor{
+    display:inline-block;
+    color:var(--accent);
+    animation:blink 1.4s steps(1) infinite;
+  }
+  @keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){
+    .wordmark .cursor{animation:none;}
+  }
+  .home-sub{
+    color:var(--text-dim);
+    font-size:15px;
+    margin:14px 0 48px;
+    max-width:460px;
+    line-height:1.6;
+  }
+  .home-cards{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    justify-content:center;
+    width:100%;
+    max-width:680px;
+  }
+  .home-card{
+    flex:1 1 260px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:28px 24px;
+    text-align:left;
+    cursor:pointer;
+    color:var(--text);
+    transition:border-color .15s ease, transform .15s ease, background .15s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .home-card::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0;
+    width:3px;
+    background:var(--accent);
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  .home-card:hover{
+    border-color:var(--accent-line);
+    background:var(--surface-2);
+    transform:translateY(-2px);
+  }
+  .home-card:hover::before{opacity:1;}
+  .home-card .tag{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--accent);
+    margin-bottom:10px;
+    display:block;
+  }
+  .home-card h2{
+    font-family:var(--font-display);
+    font-size:20px;
+    margin:0 0 8px;
+    font-weight:600;
+  }
+  .home-card p{
+    font-size:13.5px;
+    color:var(--text-dim);
+    margin:0;
+    line-height:1.55;
+  }
+  .home-status{
+    margin-top:46px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-faint);
+    border-top:1px solid var(--border);
+    padding-top:16px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  /* ---------- INTERNAL HEADER ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px;
+    background:rgba(11,14,19,0.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--border);
+  }
+  .home-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    padding:7px 14px;
+    border-radius:7px;
+    font-size:13px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .home-btn:hover{border-color:var(--accent-line); color:var(--text);}
+  .topbar-title{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    color:var(--text-faint);
+    letter-spacing:.02em;
+  }
+
+  /* ---------- THEORY VIEW ---------- */
+  .theory-layout{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    max-width:1180px;
+    margin:0 auto;
+    min-height:calc(100vh - 56px);
+  }
+  .sidebar{
+    border-right:1px solid var(--border);
+    padding:20px 12px 40px;
+  }
+  .sidebar-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    padding:0 12px 10px;
+  }
+  .sidebar-item{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    font-size:13.5px;
+    padding:9px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    line-height:1.4;
+    border-left:2px solid transparent;
+    transition:background .12s ease, color .12s ease;
+  }
+  .sidebar-item:hover{background:var(--surface); color:var(--text);}
+  .sidebar-item.active{
+    color:var(--text);
+    background:var(--accent-soft);
+    border-left:2px solid var(--accent);
+    font-weight:500;
+  }
+  .topic-num{
+    font-family:var(--font-mono);
+    color:var(--text-faint);
+    font-size:11px;
+    margin-right:6px;
+  }
+  .content-pane{
+    padding:36px 44px 80px;
+    max-width:760px;
+  }
+  .topic-eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+  .content-pane h1{
+    font-family:var(--font-display);
+    font-size:28px;
+    margin:0 0 18px;
+    line-height:1.25;
+  }
+  .content-pane p{
+    font-size:15px;
+    line-height:1.75;
+    color:#CBD2DD;
+    margin:0 0 16px;
+  }
+  .content-pane strong{color:var(--text);}
+  .content-pane h3{
+    font-family:var(--font-display);
+    font-size:16px;
+    margin:26px 0 10px;
+    color:var(--text);
+  }
+  .content-pane ul{padding-left:20px; margin:0 0 16px;}
+  .content-pane li{font-size:14.5px; line-height:1.7; color:#CBD2DD; margin-bottom:6px;}
+  pre{
+    background:var(--code-bg);
+    border:1px solid var(--code-border);
+    border-radius:8px;
+    padding:16px 18px;
+    overflow-x:auto;
+    margin:0 0 20px;
+  }
+  code{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:#D6DCE6;
+    line-height:1.6;
+  }
+  .inline-code{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    padding:1px 6px;
+    border-radius:4px;
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    color:#E3B07A;
+  }
+  .compare-table{
+    width:100%;
+    border-collapse:collapse;
+    margin:0 0 22px;
+    font-size:13px;
+  }
+  .compare-table th, .compare-table td{
+    border:1px solid var(--border);
+    padding:9px 11px;
+    text-align:left;
+    vertical-align:top;
+    color:#CBD2DD;
+  }
+  .compare-table th{
+    background:var(--surface);
+    color:var(--text);
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+  .links-box{
+    margin-top:28px;
+    border-top:1px solid var(--border);
+    padding-top:18px;
+  }
+  .links-box h3{margin-top:0;}
+  .link-list{display:flex; flex-direction:column; gap:8px;}
+  .link-item{
+    font-size:13.5px;
+    color:var(--text-dim);
+    display:flex;
+    gap:8px;
+    align-items:baseline;
+  }
+  .link-item span.src{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--text-faint);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:1px 6px;
+    flex-shrink:0;
+  }
+
+  /* ---------- DESAFIOS VIEW ---------- */
+  .desafios-layout{
+    max-width:860px;
+    margin:0 auto;
+    padding:36px 24px 90px;
+  }
+  .desafios-head h1{
+    font-family:var(--font-display);
+    font-size:26px;
+    margin:0 0 6px;
+  }
+  .desafios-head p{
+    color:var(--text-dim);
+    font-size:14px;
+    margin:0 0 22px;
+    max-width:600px;
+    line-height:1.6;
+  }
+  .note-flag{
+    font-size:12.5px;
+    color:var(--text-faint);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:10px 14px;
+    margin-bottom:26px;
+    line-height:1.6;
+  }
+  .note-flag strong{color:var(--text-dim);}
+  .level-tabs{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:28px;
+  }
+  .level-tab{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 14px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:148px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .level-tab:hover{background:var(--surface-2);}
+  .level-tab.active{
+    border-color:var(--lvl-color);
+    background:var(--surface-2);
+  }
+  .insignia{display:flex; gap:3px;}
+  .insignia i{
+    width:14px; height:3px; border-radius:2px;
+    background:var(--border);
+  }
+  .level-tab.active .insignia i.on, .level-tab .insignia i.on{
+    background:var(--lvl-color);
+  }
+  .level-tab-name{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--text-faint);
+  }
+  .level-tab.active .level-tab-name{color:var(--text);}
+  .level-tab-rank{
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .question-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .q-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:2px solid var(--lvl-color);
+    border-radius:8px;
+    padding:16px 18px;
+    display:flex;
+    gap:14px;
+  }
+  .q-index{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--lvl-color);
+    flex-shrink:0;
+    padding-top:2px;
+    min-width:30px;
+  }
+  .q-text{
+    font-size:14.5px;
+    line-height:1.7;
+    color:#D6DCE6;
+  }
+
+  @media (max-width:820px){
+    .theory-layout{grid-template-columns:1fr;}
+    .sidebar{
+      border-right:none;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      overflow-x:auto;
+      gap:4px;
+      padding:14px 12px;
+    }
+    .sidebar-label{display:none;}
+    .sidebar-item{white-space:nowrap; border-left:none; border-bottom:2px solid transparent;}
+    .sidebar-item.active{border-left:none; border-bottom:2px solid var(--accent);}
+    .content-pane{padding:28px 20px 60px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== HOME ===================== -->
+<section id="view-home" class="view active">
+  <div class="eyebrow">// sessão de estudo</div>
+  <h1 class="wordmark">estudo<span class="dim">.</span>java<span class="cursor">_</span></h1>
+  <p class="home-sub">Trilha consolidada de Java &amp; arquitetura de back-end — da base da linguagem até SOLID, Streams e persistência. Sem distrações, só o conteúdo.</p>
+  <div class="home-cards">
+    <button class="home-card" onclick="goTo('theory')">
+      <span class="tag">01</span>
+      <h2>Conteúdo teórico</h2>
+      <p>12 tópicos com explicação, exemplos de código reais e links de apoio para consulta rápida.</p>
+    </button>
+    <button class="home-card" onclick="goTo('desafios')">
+      <span class="tag">02</span>
+      <h2>Desafios</h2>
+      <p>40 perguntas organizadas em 4 níveis de domínio, do fundamento à arquitetura.</p>
+    </button>
+  </div>
+  <div class="home-status">
+    <span>12 tópicos</span>
+    <span>·</span>
+    <span>4 níveis</span>
+    <span>·</span>
+    <span>40 perguntas</span>
+  </div>
+</section>
+
+<!-- ===================== THEORY ===================== -->
+<section id="view-theory" class="view">
+  <div class="topbar">
+    <button class="home-btn" onclick="goTo('home')">&#8592; Home</button>
+    <span class="topbar-title">conteúdo teórico</span>
+  </div>
+  <div class="theory-layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="content-pane" id="content-pane"></main>
+  </div>
+</section>
+
+<!-- ===================== DESAFIOS ===================== -->
+<section id="view-desafios" class="view">
+  <div class="topbar">
+    <button class="home-btn" onclick="goTo('home')">&#8592; Home</button>
+    <span class="topbar-title">desafios</span>
+  </div>
+  <div class="desafios-layout">
+    <div class="desafios-head">
+      <h1>Desafios e Perguntas</h1>
+      <p>40 perguntas extraídas integralmente do material, organizadas por nível de domínio.</p>
+    </div>
+    <div class="note-flag">
+      <strong>Observação sobre numeração:</strong> no documento original, a numeração das perguntas reinicia em 1 a cada nível (1–10 por nível). Essa numeração não foi usada como critério de organização — apenas o texto e o significado de cada pergunta. Nenhum conteúdo foi alterado, omitido ou corrigido; a posição exibida (Q1, Q2…) é apenas uma referência de leitura desta interface.
+    </div>
+    <div class="level-tabs" id="level-tabs"></div>
+    <div class="question-list" id="question-list"></div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function goTo(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   THEORY DATA
+   ============================================================ */
+const topics = [
+{
+  id:'api-framework',
+  eyebrow:'Fundamentos',
+  title:'API vs. Framework: quem está no controle?',
+  body:`
+    <p>A diferença central entre os dois conceitos se resume à <strong>Inversão de Controle</strong> (Inversion of Control / IoC) — ou seja, quem dita o fluxo de execução.</p>
+    <h3>API (Application Programming Interface)</h3>
+    <p>É um conjunto de regras e contratos que permite que partes diferentes de um software se comuniquem. <strong>Quem manda é você:</strong> seu código chama a API quando precisa de algo, recebe o resultado e segue o fluxo.</p>
+    <p>Analogia: uma API é como o cardápio de um restaurante. O restaurante expõe o que pode fazer (os pratos); você escolhe, faz o pedido e recebe a comida. Quando você cria endpoints para que um sistema externo consulte dados, você está definindo uma API.</p>
+    <h3>Framework</h3>
+    <p>É uma estrutura de trabalho completa e semi-pronta que dita a arquitetura e o fluxo principal da aplicação. <strong>Quem manda é o framework</strong> — vale o "Princípio de Hollywood": <em>não nos ligue, nós ligaremos para você</em>. Você escreve o código de negócio em pontos específicos, e o framework chama esse código no momento certo.</p>
+    <p>Analogia: é como morar em um condomínio com regras rígidas — a fundação, o encanamento e a fiação já existem; você só mobilia e pinta. O <span class="inline-code">Spring Boot</span> é um framework: ele sobe o servidor, gerencia as dependências e decide qual método do seu controlador será chamado a cada requisição HTTP.</p>
+  `,
+  links:[
+    {src:'spring.io', label:'Spring Boot — Getting Started Guide', url:'https://spring.io/guides/gs/spring-boot/'},
+    {src:'stackoverflow', label:'Tag: inversion-of-control', url:'https://stackoverflow.com/questions/tagged/inversion-of-control'},
+    {src:'oracle docs', label:'Java Tutorials — Interfaces', url:'https://docs.oracle.com/javase/tutorial/java/IandI/index.html'},
+  ]
+},
+{
+  id:'persistencia',
+  eyebrow:'Persistência de dados',
+  title:'JDBC, JPA e Hibernate',
+  body:`
+    <h3>JDBC (Java Database Connectivity)</h3>
+    <p>É a API padrão do Java, de nível mais baixo, para conectar a bancos relacionais. Você abre a conexão manualmente, escreve a query SQL como String, envia ao banco, recebe um <span class="inline-code">ResultSet</span> e mapeia coluna por coluna para o objeto Java. É extremamente verboso: um simples <span class="inline-code">SELECT * FROM Usuario</span> exige dezenas de linhas repetitivas, presas ao dialeto SQL daquele banco.</p>
+    <h3>JPA (Java Persistence API / Jakarta Persistence)</h3>
+    <p>A JPA não é código executável — é uma <strong>especificação</strong>: um conjunto de regras e interfaces (<span class="inline-code">@Entity</span>, <span class="inline-code">@Table</span>, <span class="inline-code">EntityManager</span>) que define como o Java deve fazer ORM (Object-Relational Mapping), transformando uma classe Java em uma tabela sem escrever SQL. Sozinha, a JPA não faz nada — é apenas o manual de instruções.</p>
+    <h3>Hibernate</h3>
+    <p>É o <strong>Framework de ORM</strong> que implementa as regras da JPA. Ele lê as anotações JPA e escreve o SQL complexo por baixo dos panos usando JDBC. Trocar de PostgreSQL para Oracle? O Hibernate adapta o SQL automaticamente.</p>
+    <p><strong>Resumo da ópera:</strong> a JPA é a interface <span class="inline-code">List</span>; o Hibernate é a classe <span class="inline-code">ArrayList</span>. Você programa voltado à JPA (anotações padrão), e quem executa em tempo real é o Hibernate.</p>
+    <h3>Tabela comparativa</h3>
+    <table class="compare-table">
+      <tr><th>Característica</th><th>JDBC</th><th>JPA</th><th>Hibernate</th></tr>
+      <tr><td>O que é?</td><td>API padrão do Java</td><td>Especificação (regras/interfaces)</td><td>Framework ORM (a implementação)</td></tr>
+      <tr><td>Abstração</td><td>Baixa — tabelas, colunas, SQL puro</td><td>Alta — orientado a objetos</td><td>Alta — converte objetos em SQL</td></tr>
+      <tr><td>Produtividade</td><td>Baixa — muito boilerplate</td><td>N/A (é só a regra)</td><td>Alta — gera queries e gerencia conexões</td></tr>
+      <tr><td>Performance</td><td>Altíssima — controle total</td><td>N/A</td><td>Boa, mas pode gerar queries lentas (problema do N+1) se mal configurado</td></tr>
+    </table>
+  `,
+  links:[
+    {src:'jakarta.ee', label:'Jakarta Persistence — Especificação oficial', url:'https://jakarta.ee/specifications/persistence/'},
+    {src:'hibernate.org', label:'Hibernate ORM — Documentação', url:'https://hibernate.org/orm/documentation/'},
+    {src:'stackoverflow', label:'Tag: jpa', url:'https://stackoverflow.com/questions/tagged/jpa'},
+    {src:'stackoverflow', label:'Tag: hibernate (problema N+1)', url:'https://stackoverflow.com/questions/tagged/hibernate'},
+  ]
+},
+{
+  id:'arrays-arraylist',
+  eyebrow:'Coleções',
+  title:'Arrays vs. ArrayList',
+  body:`
+    <p>A diferença principal é rigidez vs. flexibilidade.</p>
+    <h3>Arrays <span class="inline-code">[]</span></h3>
+    <p>É a estrutura mais primitiva do Java. O tamanho exato precisa ser definido na criação: <span class="inline-code">int[] numeros = new int[10];</span> nasce e morre com 10 posições.</p>
+    <ul>
+      <li><strong>Pró:</strong> extremamente rápido e econômico em memória.</li>
+      <li><strong>Contra:</strong> inflexível — para adicionar um 11º elemento, é preciso criar um array novo maior e copiar tudo manualmente.</li>
+    </ul>
+    <h3>ArrayList</h3>
+    <p>É uma classe do Collections Framework que gerencia um array primitivo internamente, de forma dinâmica. Quando o array interno enche, o <span class="inline-code">ArrayList</span> cria um novo (normalmente 50% maior), copia os dados e continua aceitando elementos — sem que você precise se preocupar com essa infraestrutura.</p>
+    <pre><code>int[] fixo = new int[10];      // tamanho travado
+
+List&lt;Integer&gt; dinamico = new ArrayList&lt;&gt;();
+dinamico.add(1);
+dinamico.add(2);               // cresce automaticamente</code></pre>
+  `,
+  links:[
+    {src:'oracle docs', label:'ArrayList — JavaSE API', url:'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html'},
+    {src:'stackoverflow', label:'Tag: arraylist', url:'https://stackoverflow.com/questions/tagged/arraylist'},
+  ]
+},
+{
+  id:'generics',
+  eyebrow:'Linguagem',
+  title:'Generics — Classes Genéricas <T>',
+  body:`
+    <p>O <span class="inline-code">ArrayList</span> só é seguro graças aos Generics. Antes do Java 5, uma lista aceitava qualquer tipo misturado — String, Integer, Boolean — causando erros graves na leitura desses dados. Os Generics (<span class="inline-code">&lt;T&gt;</span>) vieram para parametrizar tipos e trazer <strong>segurança em tempo de compilação</strong> (type safety).</p>
+    <p>Analogia: pense em uma fôrma de assar. A fôrma é genérica; ao usá-la, você define o tipo — uma <span class="inline-code">Forma&lt;Brownie&gt;</span> ou uma <span class="inline-code">Forma&lt;Pao&gt;</span>. O compilador garante que, se a fôrma é para brownies, você não consegue colocar um frango assado ali por engano.</p>
+    <pre><code>List&lt;String&gt; nomes = new ArrayList&lt;&gt;();
+nomes.add("Maria");
+// nomes.add(42);  // erro de compilação — type safety</code></pre>
+  `,
+  links:[
+    {src:'oracle docs', label:'Java Tutorials — Generics', url:'https://docs.oracle.com/javase/tutorial/java/generics/index.html'},
+    {src:'stackoverflow', label:'Tag: generics', url:'https://stackoverflow.com/questions/tagged/generics'},
+  ]
+},
+{
+  id:'lambdas-streams',
+  eyebrow:'Programação funcional',
+  title:'Lambdas e Streams: a revolução funcional',
+  body:`
+    <p>Lambdas e Streams substituem aqueles loops <span class="inline-code">for</span> gigantes cheios de <span class="inline-code">if</span>.</p>
+    <h3>Lambda <span class="inline-code">-&gt;</span></h3>
+    <p>É uma função anônima — um bloco de código sem nome que pode ser passado como parâmetro para outro método. Em vez de criar uma classe inteira só para executar uma regra, você passa o comportamento diretamente.</p>
+    <h3>Stream API</h3>
+    <p>É uma esteira de montagem para coleções: filtra, transforma e agrupa dados de forma <strong>declarativa</strong>. Você diz o que quer fazer, não como o loop deve rodar.</p>
+    <h3>Cenário real</h3>
+    <p>Você recebe uma lista de agendamentos e precisa retornar apenas os nomes dos pacientes com agendamento "Confirmado".</p>
+    <p><strong>Jeito antigo (sem Streams/Lambdas):</strong></p>
+    <pre><code>List&lt;String&gt; nomesConfirmados = new ArrayList&lt;&gt;();
+for (Agendamento agendamento : agendamentos) {
+    if (agendamento.isConfirmado()) {
+        nomesConfirmados.add(agendamento.getNomePaciente());
+    }
+}</code></pre>
+    <p><strong>Jeito moderno (com Streams e Lambdas):</strong></p>
+    <pre><code>List&lt;String&gt; nomesConfirmados = agendamentos.stream()      // 1. coloca na esteira
+    .filter(a -&gt; a.isConfirmado())                          // 2. filtra confirmados
+    .map(a -&gt; a.getNomePaciente())                           // 3. extrai o nome
+    .toList();                                                // 4. empacota o resultado</code></pre>
+    <h3>A esteira de fábrica (visualização conceitual)</h3>
+    <ul>
+      <li><strong>A fonte:</strong> uma <span class="inline-code">List&lt;Agendamento&gt;</span> vinda do banco.</li>
+      <li><strong>A esteira:</strong> <span class="inline-code">.stream()</span> coloca os itens passando um a um.</li>
+      <li><strong>filter (robô 1):</strong> aplica a regra (a Lambda) — deixa passar ou descarta cada item.</li>
+      <li><strong>map (robô 2):</strong> transforma o objeto, extraindo só o que importa (ex.: o nome do paciente).</li>
+      <li><strong>Operação terminal:</strong> <span class="inline-code">.toList()</span> ou <span class="inline-code">.collect()</span> empacota o que sobrou em uma nova lista.</li>
+    </ul>
+    <p>Isso é o modelo <strong>Declarativo</strong> em contraste com o modelo <strong>Imperativo</strong> (passo a passo manual) aprendido inicialmente.</p>
+  `,
+  links:[
+    {src:'oracle docs', label:'Stream — JavaSE API', url:'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html'},
+    {src:'stackoverflow', label:'Tag: java-stream', url:'https://stackoverflow.com/questions/tagged/java-stream'},
+    {src:'stackoverflow', label:'Tag: lambda + java', url:'https://stackoverflow.com/questions/tagged/lambda+java'},
+  ]
+},
+{
+  id:'for-each',
+  eyebrow:'Linguagem',
+  title:'O Enhanced For-Loop — o mistério dos dois pontos (:)',
+  body:`
+    <p>O <span class="inline-code">for</span> com dois pontos é chamado de <strong>Enhanced For-Loop</strong> (ou "for-each"). Os dois pontos significam, literalmente, "em" ou "para cada item dentro de".</p>
+    <p>Estrutura: <span class="inline-code">for (TipoDaVariavel nome : ListaDeOndeVemOsDados)</span></p>
+    <p>Lendo em português claro: "para cada agendamento (do tipo <span class="inline-code">Agendamento</span>) contido na lista <span class="inline-code">agendamentos</span>, execute o bloco de código abaixo."</p>
+    <p>Por baixo dos panos, o Java cuida do controle de índice por você (o equivalente a <span class="inline-code">int i = 0; i &lt; tamanho; i++</span>), pegando cada item, jogando na variável e rodando o código até a lista acabar.</p>
+    <pre><code>for (Agendamento agendamento : agendamentos) {
+    System.out.println(agendamento.getNomePaciente());
+}</code></pre>
+  `,
+  links:[
+    {src:'oracle docs', label:'The for-each (Enhanced for) Statement', url:'https://docs.oracle.com/javase/8/docs/technotes/guides/language/foreach.html'},
+    {src:'stackoverflow', label:'Tag: for-loop + java', url:'https://stackoverflow.com/questions/tagged/for-loop+java'},
+  ]
+},
+{
+  id:'map-hashmap',
+  eyebrow:'Coleções',
+  title:'Map vs. HashMap — o dicionário de dados',
+  body:`
+    <h3>Map (a interface)</h3>
+    <p>Não é uma lista sequencial — é uma estrutura baseada em <strong>chave-valor</strong>. Cada valor guardado é atrelado a uma chave única; guardar um valor novo com uma chave já existente sobrescreve o valor antigo.</p>
+    <p>Analogia: um dicionário real — a palavra é a chave (única), a definição é o valor. Ao modelar um JSON para uma API, a propriedade é a chave e o dado é o valor.</p>
+    <h3>HashMap (a implementação)</h3>
+    <p>Executa a interface <span class="inline-code">Map</span> usando um algoritmo de <strong>Hashing</strong> para organizar os dados na memória — seu superpoder é a velocidade de busca.</p>
+    <p>Cenário: com 100.000 contratos em memória, um <span class="inline-code">ArrayList</span> precisaria percorrer do contrato 1 ao 100.000 até achar o certo. Com <span class="inline-code">HashMap&lt;String, Contrato&gt;</span>, <span class="inline-code">mapa.get("CONTRATO-555")</span> calcula a posição exata e entrega o objeto instantaneamente.</p>
+    <pre><code>Map&lt;String, Paciente&gt; mapaPacientes = new HashMap&lt;&gt;();
+mapaPacientes.put("111.111.111-11", new Paciente("João"));
+mapaPacientes.put("222.222.222-22", new Paciente("Miguel"));
+
+Paciente encontrado = mapaPacientes.get("222.222.222-22"); // Miguel</code></pre>
+    <p><strong>Resumo:</strong> use <span class="inline-code">List</span> quando a ordem importar e você for processar tudo de uma vez (fila de integração). Use <span class="inline-code">Map</span> quando precisar de acesso ultra-rápido a dados específicos por um identificador único.</p>
+  `,
+  links:[
+    {src:'oracle docs', label:'HashMap — JavaSE API', url:'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html'},
+    {src:'stackoverflow', label:'Tag: hashmap', url:'https://stackoverflow.com/questions/tagged/hashmap'},
+  ]
+},
+{
+  id:'regex',
+  eyebrow:'Validação de dados',
+  title:'Regex — Expressões Regulares',
+  body:`
+    <p>É uma "mini-linguagem" universal (funciona em Java, Python, JavaScript, no editor de texto…) usada para encontrar, validar ou extrair padrões dentro de textos.</p>
+    <p>Analogia: o Ctrl+F do navegador com esteroides — em vez de buscar uma palavra exata, você busca um conceito, como "qualquer texto que comece com 3 letras, tenha um traço e termine com 4 números".</p>
+    <p>Em integrações e APIs, você não pode confiar no dado recebido — Regex valida regras de negócio antes de salvar no banco: "isso é um e-mail válido?", "a senha tem maiúsculas, números e caracteres especiais?", "o número da carteirinha segue o padrão XYZ-1234?".</p>
+    <h3>Metacaracteres mais comuns</h3>
+    <ul>
+      <li><span class="inline-code">^</span> — começo do texto</li>
+      <li><span class="inline-code">$</span> — final do texto</li>
+      <li><span class="inline-code">\\d</span> — qualquer dígito (0–9)</li>
+      <li><span class="inline-code">{n}</span> — quantidade exata de repetições</li>
+      <li><span class="inline-code">[a-zA-Z]</span> — intervalo de letras maiúsculas/minúsculas</li>
+    </ul>
+    <p><strong>Exemplo — validando um CPF</strong> no formato <span class="inline-code">111.222.333-44</span>:</p>
+    <pre><code>^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$</code></pre>
+    <p>Leitura: comece (^), pegue 3 números, um ponto literal, mais 3 números, ponto, 3 números, traço, 2 números, e termine ($).</p>
+    <pre><code>boolean valido = cpf.matches("^\\\\d{3}\\\\.\\\\d{3}\\\\.\\\\d{3}-\\\\d{2}$");</code></pre>
+  `,
+  links:[
+    {src:'mdn', label:'MDN — Regular Expressions (referência geral)', url:'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions'},
+    {src:'oracle docs', label:'Pattern — JavaSE API', url:'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html'},
+    {src:'stackoverflow', label:'Tag: regex', url:'https://stackoverflow.com/questions/tagged/regex'},
+  ]
+},
+{
+  id:'vocabulario',
+  eyebrow:'Fundamentos',
+  title:'O dicionário do programador Java',
+  body:`
+    <h3>Variável</h3>
+    <p>É um espaço na memória reservado para guardar um dado. Tem um tipo, um nome e um valor.</p>
+    <pre><code>String numeroCarteirinha = "12345";</code></pre>
+    <h3>Função vs. Método</h3>
+    <p>Na prática usados como sinônimos, mas há diferença conceitual: uma <strong>função</strong> é um bloco de código matemático/lógico independente — recebe entrada, processa e devolve saída. Um <strong>método</strong> é uma função que pertence a um objeto/classe. Como o Java é puramente orientado a objetos, usamos quase sempre "método".</p>
+    <h3>Assinatura de método (Method Signature)</h3>
+    <p>É a identidade única do método para o compilador. Regra de ouro: a assinatura é formada apenas pelo <strong>nome do método + seus parâmetros</strong>. O tipo de retorno <strong>não</strong> faz parte da assinatura.</p>
+    <pre><code>buscarPaciente(Long idPaciente)
+buscarPaciente(String cpf)
+// assinaturas diferentes -&gt; permite Sobrecarga (Overloading)</code></pre>
+  `,
+  links:[
+    {src:'oracle docs', label:'Java Tutorials — Variables', url:'https://docs.oracle.com/javase/tutorial/java/nutsandbolts/variables.html'},
+    {src:'stackoverflow', label:'Tag: method-overloading', url:'https://stackoverflow.com/questions/tagged/method-overloading'},
+  ]
+},
+{
+  id:'datas',
+  eyebrow:'API padrão',
+  title:'O domínio do tempo no Java — java.time',
+  body:`
+    <p>Lidar com datas é historicamente complicado (anos bissextos, fusos horários, horário de verão). O Java resolveu isso com a API <span class="inline-code">java.time</span>.</p>
+    <h3>java.util.Date (evite!)</h3>
+    <p>Classe legada, cheia de falhas conceituais: meses começam no índice 0 (Janeiro é 0), anos contam a partir de 1900, e é <strong>mutável</strong> — qualquer parte do código pode alterar a data sem você perceber. Use apenas em manutenção de sistemas muito antigos.</p>
+    <h3>LocalDate</h3>
+    <p>Representa apenas uma data, sem horas e sem fuso. Ideal para aniversários, emissão de carteirinhas ou feriados.</p>
+    <pre><code>LocalDate hoje = LocalDate.of(2026, 6, 22); // 2026-06-22</code></pre>
+    <h3>LocalDateTime</h3>
+    <p>Representa data e hora exata, ainda sem fuso atrelado — perfeita para marcar um evento preciso em uma agenda.</p>
+    <pre><code>LocalDateTime consulta = LocalDateTime.of(2026, 6, 22, 14, 30); // 2026-06-22T14:30:00</code></pre>
+    <p><strong>Por que usar java.time?</strong> Suas classes são <strong>imutáveis</strong>. <span class="inline-code">.plusDays(5)</span> não altera o objeto original — cria um novo objeto com a nova data, prevenindo bugs em sistemas concorrentes.</p>
+  `,
+  links:[
+    {src:'oracle docs', label:'LocalDate — JavaSE API', url:'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html'},
+    {src:'stackoverflow', label:'Tag: java-time', url:'https://stackoverflow.com/questions/tagged/java-time'},
+  ]
+},
+{
+  id:'tostring',
+  eyebrow:'Orientação a objetos',
+  title:'O método toString()',
+  body:`
+    <p>Toda classe Java herda automaticamente da classe "mãe" <span class="inline-code">Object</span>, que possui um método padrão <span class="inline-code">toString()</span> cuja função é transformar o objeto em texto. O problema: a implementação padrão devolve o endereço de memória — algo como <span class="inline-code">Paciente@3f5a2b11</span>.</p>
+    <p><strong>O que fazemos:</strong> sobrescrevemos (<em>override</em>) o método <span class="inline-code">toString()</span> para dizer ao Java como queremos que o objeto seja lido em texto.</p>
+    <p><strong>Para que serve na prática:</strong> principalmente logs e debug. Em vez de imprimir um endereço de memória estranho, você vê algo estruturado e útil para investigar problemas.</p>
+    <pre><code>@Override
+public String toString() {
+    return "Paciente{id=" + id + ", nome='" + nome + "', status='" + status + "'}";
+}
+// saída: Paciente{id=105, nome='João', status='Ativo'}</code></pre>
+  `,
+  links:[
+    {src:'oracle docs', label:'Object — JavaSE API', url:'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html'},
+    {src:'stackoverflow', label:'Tag: tostring', url:'https://stackoverflow.com/questions/tagged/tostring'},
+  ]
+},
+{
+  id:'arquitetura',
+  eyebrow:'Engenharia de software',
+  title:'Arquitetura: SOLID, Design Patterns, Big-O e Testes',
+  body:`
+    <p>Com a base da linguagem consolidada (Arrays, Collections, Generics, Lambdas) e o ecossistema entendido (APIs, Frameworks, JPA), o próximo passo é organizar tudo isso em sistemas reais e escaláveis.</p>
+    <h3>A. SOLID e Clean Code</h3>
+    <p>São as regras de ouro da Orientação a Objetos. O Clean Code é sobre escrever código que humanos conseguem ler meses depois. SOLID é um acrônimo para cinco princípios; o mais famoso é o <strong>S</strong> — Single Responsibility Principle: uma classe deve ter apenas um único motivo para mudar. Uma classe <span class="inline-code">Agendamento</span> que valida regras, salva no banco e envia e-mail está ferindo o SOLID.</p>
+    <h3>B. Design Patterns</h3>
+    <p>Soluções já testadas pelo mercado para problemas recorrentes — "receitas de bolo" universais.</p>
+    <ul>
+      <li><strong>Strategy:</strong> elimina dezenas de <span class="inline-code">if/else</span> ao trocar regras em tempo de execução.</li>
+      <li><strong>Builder:</strong> monta objetos complexos (como um contrato com dezenas de parâmetros) passo a passo, de forma limpa.</li>
+      <li><strong>Factory:</strong> centraliza a criação de objetos.</li>
+    </ul>
+    <h3>C. Notação Big-O</h3>
+    <p>Mede matematicamente o quão rápido ou lento o código fica quando o volume de dados escala.</p>
+    <ul>
+      <li><span class="inline-code">O(1)</span> — tempo constante (busca por ID num HashMap): instantâneo, não importa o volume.</li>
+      <li><span class="inline-code">O(N)</span> — tempo linear (um <span class="inline-code">for</span> numa lista): cresce proporcionalmente aos dados.</li>
+      <li><span class="inline-code">O(N²)</span> — tempo quadrático (um <span class="inline-code">for</span> dentro de outro <span class="inline-code">for</span>): onde servidores travam em produção.</li>
+    </ul>
+    <h3>D. Testes Automatizados (JUnit e Mockito)</h3>
+    <p>Nenhum sistema crítico vai para produção sem testes. O <strong>JUnit</strong> permite simular requisições e validar a lógica a cada compilação. O <strong>Mockito</strong> permite "fingir" que o banco respondeu algo, isolando o foco no teste da sua lógica — garantindo que manutenções futuras não quebrem o que já funciona.</p>
+  `,
+  links:[
+    {src:'refactoring.guru', label:'Catálogo de Design Patterns', url:'https://refactoring.guru/design-patterns'},
+    {src:'refactoring.guru', label:'Strategy Pattern', url:'https://refactoring.guru/design-patterns/strategy'},
+    {src:'refactoring.guru', label:'Builder Pattern', url:'https://refactoring.guru/design-patterns/builder'},
+    {src:'stackoverflow', label:'Tag: solid-principles', url:'https://stackoverflow.com/questions/tagged/solid-principles'},
+    {src:'stackoverflow', label:'Tag: junit', url:'https://stackoverflow.com/questions/tagged/junit'},
+    {src:'stackoverflow', label:'Tag: mockito', url:'https://stackoverflow.com/questions/tagged/mockito'},
+  ]
+},
+];
+
+/* ============================================================
+   DESAFIOS DATA — texto 100% preservado do documento original
+   ============================================================ */
+const levels = [
+  {
+    id:'n1', color:'var(--r1)', bars:1,
+    name:'Nível 1', rank:'Youngling da Força',
+    sub:'Fundamentos: Regex, Variáveis e Tempo',
+    questions:[
+"A força das Expressões Regulares (Regex) está na sintaxe básica de seus metacaracteres. Como você utilizaria os símbolos ^ e $ para indicar, respectivamente, o começo e o final de um texto a ser validado?",
+"O metacaractere \\d representa qualquer dígito de 0 a 9 em uma validação. Qual é a sintaxe do quantificador que indica a quantidade exata de vezes que algo se repete em um padrão?",
+"É possível representar um intervalo (qualquer letra de A a Z, maiúscula ou minúscula) utilizando a estrutura [a-zA-Z]. Qual é o uso prático de implementar essa \"mini-linguagem\" universal em integrações e APIs antes mesmo de tentar salvar um dado no banco?",
+"Uma variável é definida como um espaço na memória do computador que você reserva para guardar um dado. Quais são as três propriedades fundamentais que compõem uma variável, assim como no exemplo prático String numeroCarteirinha = \"12345\";?",
+"A assinatura de um método é a sua \"identidade\" única para o compilador do Java. Sabendo que a assinatura é formada apenas pelo nome do método e seus parâmetros, é correto afirmar que o tipo de retorno de uma função faz parte dela?",
+"Lidar com datas era um pesadelo devido a anos bissextos e fusos horários, sendo que a antiga classe java.util.Date é cheia de falhas conceituais. Por que a contagem do índice dos meses nessa classe agrava esses problemas?",
+"A classe LocalDate representa apenas uma data, sem horas e sem fuso horário. Dê um exemplo citado no documento onde a utilização estrita dessa classe é a abordagem ideal?",
+"A classe LocalDateTime tem a finalidade de representar a data e a hora exata. Por que o texto a define como a classe perfeita para marcar eventos precisos em uma agenda?",
+"O Java resolveu a manipulação de tempo criando a API java.time, cujas classes são imutáveis. Ao adicionar dias a uma data com .plusDays(5), o que ocorre com o objeto original, e como esse comportamento previne bugs assustadores em sistemas concorrentes?",
+"Toda classe Java herda automaticamente o método toString() da classe \"Mãe\" chamada Object. Qual é a desvantagem da implementação padrão do Java que devolve o endereço de memória, e como sobrescrever esse método soluciona a investigação de problemas em Logs?"
+    ]
+  },
+  {
+    id:'n2', color:'var(--r2)', bars:2,
+    name:'Nível 2', rank:'Padawan',
+    sub:'Arrays, Listas, Generics e Persistência',
+    questions:[
+"Arrays ([]) são definidos como a estrutura mais primitiva do Java, exigindo a definição do tamanho exato em sua criação. Qual é o processo inflexível necessário caso o desenvolvedor precise adicionar um elemento além da capacidade previamente instanciada?",
+"O ArrayList é parte do Collections Framework e é uma estrutura dinâmica que gerencia um Array primitivo internamente. Como ocorre a infraestrutura dessa dinâmica quando o Array interno atinge o seu limite e enche?",
+"Antes do Java 5, as listas do sistema aceitavam qualquer tipo de objeto misturado. Quais problemas de sistema esse comportamento gerava ao tentar ler dados, e como os Generics (<T>) trouxeram segurança em tempo de compilação (type safety)?",
+"A utilização de Generics é comparada a uma fôrma de assar. Como o compilador do Java aplica as regras físicas dessa cozinha, impedindo que algo diferente de um Brownie seja adicionado a uma lista declarada como Forma<Brownie>?",
+"O JDBC é a API de nível mais baixo para conectar bancos de dados relacionais. Por que mapear os dados manualmente utilizando um ResultSet gera código extremamente verboso, repetitivo e preso a um dialeto SQL específico?",
+"A JPA (Java Persistence API) é descrita apenas como uma especificação de regras e interfaces, como @Entity e @Table. A especificação da JPA possui, por si só, código executável para realizar operações nos bancos de dados?",
+"O Hibernate lê anotações JPA e atua como o Framework de ORM por baixo dos panos. Como ele atua na adaptação automática das queries usando JDBC se trocarmos o banco de dados de PostgreSQL para Oracle?",
+"No resumo conceitual, o texto crava: \"A JPA é a interface List. O Hibernate é a classe ArrayList\". Como essa analogia explica a vantagem de programar voltado para a anotação padrão e deixar o tempo de execução nas mãos do Hibernate?",
+"Avaliando a tabela comparativa, qual tecnologia permite a você operar em um alto nível de abstração, lidando estritamente com objetos enquanto a conversão para SQL é gerada e gerenciada para você?",
+"O JDBC proporciona uma performance altíssima pois o programador controla cada byte. Contudo, qual é o famoso problema provocado por má configuração no framework Hibernate que pode gerar queries lentas em tempo de execução?"
+    ]
+  },
+  {
+    id:'n3', color:'var(--r3)', bars:3,
+    name:'Nível 3', rank:'Cavaleiro Jedi',
+    sub:'Streams, Lambdas e Dicionários de Dados',
+    questions:[
+"Uma expressão Lambda (->) é essencialmente uma função anônima ou bloco de código sem nome. Como passar esse comportamento diretamente como parâmetro poupa o desenvolvedor de instanciar classes inteiras apenas para executar uma regra?",
+"O documento estabelece a Stream API como uma \"esteira de montagem para coleções\". Como a Stream permite substituir longos loops for por meio do processamento e agrupamento de forma declarativa?",
+"A diferença principal entre os modelos Imperativo e Declarativo reside no foco da ordem executada. Em relação ao passo a passo da linguagem, como o modelo Declarativo instrui os robôs da esteira da Stream a lidarem com as coleções?",
+"Durante as operações intermediárias, o método .filter() atua recebendo a Lambda, definida como \"Regra de Ouro\". Se a função for escrita como a -> a.isConfirmado(), qual será o julgamento exato efetuado pelo filtro durante a esteira?",
+"O método .map() é caracterizado por transformar o objeto na API. Se o objetivo da extração for obter somente o nome do paciente, como o map atua na abertura dessa \"caixa\" descartando as propriedades desnecessárias?",
+"A operação terminal em uma Stream é descrita como o Empacotador. Visto que a esteira não roda infinitamente, o que fazem os métodos .toList() ou .collect() com os objetos que restaram?",
+"No Enhanced For-Loop, os dois pontos (:) possuem um significado literal. Como deve ser lida em português claro a sintaxe for (TipoDaVariavel nome : Lista), e como o Java poupa o programador do controle de índices?",
+"A estrutura da interface Map foge do formato sequencial e apoia-se em Chave-Valor. O que o dicionário de dados executa quando você utiliza uma chave que já existe para tentar guardar um valor novo?",
+"O HashMap usa o Hashing como algoritmo matemático. Em um cenário onde existam 100.000 contratos carregados em memória, por que uma busca sequencial em ArrayList é lenta enquanto o cálculo do HashMap recupera o objeto de forma instantânea?",
+"O texto apresenta um guia resumido de escolhas. Qual é a diretriz primária sobre em que momentos usar uma lista para processamentos em fila, contrapondo-se ao acesso ultra-rápido por identificadores em mapas?"
+    ]
+  },
+  {
+    id:'n4', color:'var(--r4)', bars:4,
+    name:'Nível 4', rank:'Mestre Yoda',
+    sub:'Arquitetura, SOLID, Big-O e Testes',
+    questions:[
+"A Inversão de Controle (IoC) fundamenta a principal diferença entre uma API e um Framework. Tratando-se de uma API pura, como é descrito o processo de comunicação e fluxo do código onde \"quem manda é você\"?",
+"O Spring Boot aplica o \"Princípio de Hollywood\" como pilar de seu funcionamento. No contexto do gerenciamento de uma aplicação, como o framework adota a máxima \"Não nos ligue, nós ligaremos para você\"?",
+"A analogia do condomínio detalha a infraestrutura cedida por frameworks e as obrigações da sua API. Quais componentes estruturais representam o Framework (fundação, fiação) e quais elementos correspondem ao seu código de negócio que você mesmo deve prover?",
+"A prática do Clean Code é introduzida como uma virtude de leitura futura do código e manutenção limpa. Segundo o documento, como a aplicação do Clean Code é direcionada à leitura por humanos em contraste com o entendimento focado apenas para as máquinas?",
+"O acrônimo SOLID possui cinco princípios fundamentais de Orientação a Objetos. Por que o Princípio da Responsabilidade Única dita a regra rígida de \"apenas um único motivo para mudar\" para impedir códigos engessados?",
+"O uso de Design Patterns é descrito como soluções já testadas pelo mercado, funcionando como receitas de bolo. Em vez de reinventar a roda, por que a adoção do padrão Strategy limpa o escopo do desenvolvimento eliminando blocos de verificação em tempo de execução?",
+"Além do Strategy, o padrão de projeto Builder é muito recomendado. Como esse padrão atua passo a passo na montagem limpa e parametrizada de objetos difíceis de orquestrar sozinhos?",
+"A Notação Big-O mapeia matematicamente a velocidade do código. Aprofundando-se nas complexidades, como os limites do tempo constante O(1) e do tempo linear O(N) diferem exponencialmente conforme o volume de registros aumenta em uma lista?",
+"Em grandes cargas de processamento na memória, o tempo quadrático O(N²) representa o limite mais arriscado para uma aplicação. Qual é o código de estrutura iterativa explícito, que gera impacto direto na queda dos servidores de uma infraestrutura em produção?",
+"O nível final de resiliência reside no JUnit e no Mockito para testes de software rigorosos. Com que finalidade a ferramenta Mockito \"finge\" uma resposta do banco de dados a fim de assegurar exclusivamente o funcionamento da sua lógica para o futuro?"
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER — THEORY
+   ============================================================ */
+let activeTopic = topics[0].id;
+
+function renderSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '<div class="sidebar-label">Sumário</div>' + topics.map((t,i)=>`
+    <button class="sidebar-item ${t.id===activeTopic?'active':''}" data-id="${t.id}" onclick="selectTopic('${t.id}')">
+      <span class="topic-num">${String(i+1).padStart(2,'0')}</span>${t.title.split('—')[0].split(':')[0]}
+    </button>`).join('');
+}
+
+function renderContent(){
+  const t = topics.find(x=>x.id===activeTopic);
+  const pane = document.getElementById('content-pane');
+  const linksHtml = t.links.map(l=>`
+    <div class="link-item"><span class="src">${l.src}</span><a href="${l.url}" target="_blank" rel="noopener">${l.label}</a></div>
+  `).join('');
+  pane.innerHTML = `
+    <div class="topic-eyebrow">${t.eyebrow}</div>
+    <h1>${t.title}</h1>
+    ${t.body}
+    <div class="links-box">
+      <h3>Links de apoio</h3>
+      <div class="link-list">${linksHtml}</div>
+    </div>
+  `;
+}
+
+function selectTopic(id){
+  activeTopic = id;
+  renderSidebar();
+  renderContent();
+  document.getElementById('content-pane').scrollIntoView({block:'start'});
+}
+
+/* ============================================================
+   RENDER — DESAFIOS
+   ============================================================ */
+let activeLevel = levels[0].id;
+
+function renderLevelTabs(){
+  const wrap = document.getElementById('level-tabs');
+  wrap.innerHTML = levels.map(lv=>`
+    <button class="level-tab ${lv.id===activeLevel?'active':''}" style="--lvl-color:${lv.color}" onclick="selectLevel('${lv.id}')">
+      <div class="insignia">${Array.from({length:4},(_,i)=>`<i class="${i<lv.bars?'on':''}"></i>`).join('')}</div>
+      <span class="level-tab-rank">${lv.rank}</span>
+      <span class="level-tab-name">${lv.name} · ${lv.sub}</span>
+    </button>`).join('');
+}
+
+function renderQuestions(){
+  const lv = levels.find(x=>x.id===activeLevel);
+  const list = document.getElementById('question-list');
+  list.innerHTML = lv.questions.map((q,i)=>`
+    <div class="q-card" style="--lvl-color:${lv.color}">
+      <div class="q-index">Q${i+1}</div>
+      <div class="q-text">${q}</div>
+    </div>`).join('');
+}
+
+function selectLevel(id){
+  activeLevel = id;
+  renderLevelTabs();
+  renderQuestions();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderSidebar();
+renderContent();
+renderLevelTabs();
+renderQuestions();
+</script>
+</body>
+</html>
